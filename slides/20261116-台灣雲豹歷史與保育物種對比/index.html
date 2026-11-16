@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>山林失落的拼圖——台灣雲豹歷史與台灣保育物種對比</title>
+  <style>
+    :root {
+      --bg-dark: #080c14;
+      --bg-surface: rgba(15, 23, 42, 0.75);
+      --bg-card: rgba(30, 41, 59, 0.55);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(245, 158, 11, 0.35);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-gold: #fbbf24;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-blue: #38bdf8;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, Menlo, monospace;
+      --transition-speed: 0.4s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* Subtle Geometric Background Pattern */
+    .geo-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: 
+        radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.07) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+    }
+
+    /* Ambient Corner Tech Lines */
+    .corner-decor {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .corner-tl { top: 24px; left: 24px; border-right: none; border-bottom: none; }
+    .corner-tr { top: 24px; right: 24px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 24px; left: 24px; border-right: none; border-top: none; }
+    .corner-br { bottom: 24px; right: 24px; border-left: none; border-top: none; }
+
+    /* Top Progress Bar */
+    .progress-bar-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 100;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-amber));
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+
+    /* Top Header Bar */
+    .header-bar {
+      position: absolute;
+      top: 24px;
+      left: 48px;
+      right: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+    }
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+    }
+    .header-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 6px var(--accent-gold);
+    }
+
+    /* Slide Deck Viewport */
+    .deck-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    /* Individual Slide */
+    .slide {
+      position: absolute;
+      width: 90vw;
+      max-width: 1300px;
+      height: 78vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px) scale(0.98);
+      transition: opacity var(--transition-speed) ease, transform var(--transition-speed) ease;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Slide Header Components */
+    .slide-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent-gold);
+      border-left: 3px solid var(--accent-amber);
+      margin-bottom: 12px;
+    }
+    .slide-title {
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .slide-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* Layout Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    /* Glass Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      backdrop-filter: blur(16px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .card-accent-gold {
+      border-top: 3px solid var(--accent-amber);
+    }
+    .card-accent-cyan {
+      border-top: 3px solid var(--accent-cyan);
+    }
+    .card-accent-rose {
+      border-top: 3px solid var(--accent-rose);
+    }
+    .card-accent-blue {
+      border-top: 3px solid var(--accent-blue);
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card ul {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .card ul {
+      list-style-type: none;
+    }
+    .card ul li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 8px;
+    }
+    .card ul li::before {
+      content: "▹";
+      position: absolute;
+      left: 0;
+      color: var(--accent-gold);
+    }
+
+    /* Metric Callouts */
+    .metric-box {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    /* Comparison Table */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+    .status-ex { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #64748b; }
+    .status-cr { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid var(--accent-rose); }
+    .status-vu { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid var(--accent-amber); }
+
+    /* Bottom Navigation Controls */
+    .controls-pill {
+      position: fixed;
+      bottom: 28px;
+      right: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 8px 16px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .control-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .control-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--accent-gold);
+      padding: 0 8px;
+    }
+
+    /* Left Bottom Indicator */
+    .footer-meta {
+      position: fixed;
+      bottom: 28px;
+      left: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      z-index: 100;
+    }
+
+    /* Speaker Notes Modal */
+    .notes-drawer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 15, 26, 0.95);
+      border-top: 1px solid var(--accent-amber);
+      backdrop-filter: blur(20px);
+      padding: 24px 48px;
+      z-index: 200;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 40vh;
+      overflow-y: auto;
+    }
+    .notes-drawer.open {
+      transform: translateY(0);
+    }
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      color: var(--accent-gold);
+      font-size: 0.85rem;
+    }
+    .notes-content {
+      color: #cbd5e1;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    /* Overview Modal Grid */
+    .overview-grid {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 20, 0.95);
+      backdrop-filter: blur(24px);
+      z-index: 300;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 60px 48px 48px 48px;
+      overflow-y: auto;
+    }
+    .overview-grid.open {
+      display: grid;
+    }
+    .overview-thumb {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .overview-thumb:hover {
+      border-color: var(--accent-gold);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+    }
+    .overview-thumb.active {
+      border-color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .overview-thumb-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .overview-thumb-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+    }
+
+    /* Decorative geometric corner polygons */
+    .tech-poly {
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tech Geometric Decor -->
+  <div class="geo-bg"></div>
+  <div class="corner-decor corner-tl"></div>
+  <div class="corner-decor corner-tr"></div>
+  <div class="corner-decor corner-bl"></div>
+  <div class="corner-decor corner-br"></div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="header-pill">
+      <div class="header-indicator"></div>
+      <span>TAICA ANIMAL LLM WIKI // RESEARCH PRESENTATION</span>
+    </div>
+    <div class="header-pill">
+      <span>TOPIC: FORMOSAN CLOUDED LEOPARD</span>
+    </div>
+  </div>
+
+  <!-- Main Viewport -->
+  <div class="deck-viewport">
+
+    <!-- [SLIDE 01] Title Slide -->
+    <div class="slide active" data-title="封面：山林失落的拼圖">
+      <div style="text-align: center; max-width: 900px; margin: 0 auto;">
+        <span class="slide-badge">SPECIAL RESEARCH // ECOLOGICAL SYNTHESIS</span>
+        <h1 style="font-size: 3.8rem; font-weight: 800; line-height: 1.15; margin: 16px 0 20px 0; background: linear-gradient(135deg, #ffffff 40%, #fbbf24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          山林失落的拼圖
+        </h1>
+        <p style="font-size: 1.35rem; color: var(--text-muted); margin-bottom: 40px; font-weight: 300; letter-spacing: 0.02em;">
+          台灣雲豹的歷史軌跡及其與台灣關鍵保育物種之多維對比
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px;">
+          <div class="header-pill" style="padding: 8px 16px; border-color: rgba(245,158,11,0.3);">
+            <span style="color: var(--accent-gold);">● 核心基底</span>
+            <span>LLM Wiki 持續累積資產</span>
+          </div>
+          <div class="header-pill" style="padding: 8px 16px;">
+            <span style="color: var(--accent-cyan);">● 研析維度</span>
+            <span>台灣雲豹 × 台灣黑熊 × 石虎 × 燕鷗</span>
+          </div>
+        </div>
+
+        <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim);">
+          [按方向鍵 ▶ 或 空白鍵 繼續瀏覽 // 按 N 查看演講備忘稿 // 按 ESC 概覽全簡報]
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        各位好，今天我們以知識庫沉澱的生態資料為基礎，回溯台灣陸域唯一的原生大型貓科動物——台灣雲豹。雲豹的消逝不是孤立的悲劇，而是一面鏡子，映照出台灣島嶼生態系中高階物種面臨的生存考驗。今天我們將透過與台灣黑熊、石虎及黑嘴端鳳頭燕鷗的多維對比，探討牠留給現代保育最深刻的啟示。
+      </div>
+    </div>
+
+    <!-- [SLIDE 02] 歷史原貌 -->
+    <div class="slide" data-title="歷史原貌：原生大型貓科">
+      <span class="slide-badge">SECTION 01 // TAXONOMY & ECOLOGY</span>
+      <h2 class="slide-title">歷史原貌：台灣唯一的原生大型貓科</h2>
+      <p class="slide-subtitle">位居陸域食物鏈的最頂端，以優異的攀爬伏擊能力調控島嶼草食動物</p>
+
+      <div class="grid-2">
+        <div class="card card-accent-gold tech-poly">
+          <h3>形態特徵與演化地位</h3>
+          <ul>
+            <li><strong>學名分類</strong>：食肉目 貓科 雲豹屬（*†Neofelis nebulosa brachyura*）。</li>
+            <li><strong>體型規格</strong>：成體體重約 16~30 kg，尾長 50~90 cm（幾乎與頭軀等長）。</li>
+            <li><strong>雲狀斑紋</strong>：體側覆蓋大塊深黑厚緣、淡黃中心之浮雲狀黑斑。</li>
+            <li><strong>命名歷史</strong>：1862 年由英國博物學家史溫侯（Robert Swinhoe）依據毛皮標本首次發表。</li>
+          </ul>
+        </div>
+        <div class="card card-accent-cyan tech-poly">
+          <h3>立體生態位與捕食策略</h3>
+          <ul>
+            <li><strong>樹冠層巡弋</strong>：四肢特化善攀爬，能穿梭於枝椏捕食台灣獼猴、飛鼠與鳥類。</li>
+            <li><strong>由上而下的致命伏擊</strong>：於高樹橫枝伏臥，待地表山羌、台灣野山羊、水鹿行經時自上方撲殺。</li>
+            <li><strong>頂級庇護種（Apex Umbrella）</strong>：個體需要廣闊連續密林與充沛獵物群，守護雲豹即守護整座森林。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        雲豹是台灣演化史上最頂級的純肉食獵手。牠長達90公分的長尾與特化的爪部，讓牠成為樹冠層的王者。保護雲豹需要大面積連續的森林與數以千計的草食獵物，因此牠也是台灣闊葉林中最典型的「頂級庇護種」。
+      </div>
+    </div>
+
+    <!-- [SLIDE 03] 地景退縮史 -->
+    <div class="slide" data-title="地景退縮史：開墾與逼遷">
+      <span class="slide-badge">SECTION 02 // HABITAT FRAGMENTATION</span>
+      <h2 class="slide-title">地景退縮史：從中低海拔闊葉林到孤懸高山</h2>
+      <p class="slide-subtitle">百年開墾浪潮自西部平原向中央山脈推進，切碎了大型掠食者的生息領域</p>
+
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="card card-accent-cyan">
+          <div class="metric-val" style="color: var(--accent-cyan);">500-1800m</div>
+          <div class="metric-label">原始核心棲地</div>
+          <p style="margin-top: 12px; font-size: 0.88rem;">原全島分佈於豐富的[[台灣中低海拔闊葉林]]（樟櫟林帶），獵物繁茂。</p>
+        </div>
+        <div class="card card-accent-gold">
+          <div class="metric-val" style="color: var(--accent-gold);">19-20 世紀</div>
+          <div class="metric-label">拓墾推進與切割</div>
+          <p style="margin-top: 12px; font-size: 0.88rem;">樟腦、蔗糖與山地農業擴張，加上伐木公路林道切斷森林連續帶。</p>
+        </div>
+        <div class="card card-accent-rose">
+          <div class="metric-val" style="color: var(--accent-rose);">3000m+</div>
+          <div class="metric-label">最終孤立深山</div>
+          <p style="margin-top: 12px; font-size: 0.88rem;">被迫退縮至北大武山與玉山楠梓仙溪深山，孤立小族群無法維持繁殖。</p>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(255, 255, 255, 0.02);">
+        <p style="font-size: 0.95rem; color: #cbd5e1;">
+          <strong>棲地島嶼化效應</strong>：大型掠食者無法適應高度片段化的「孤島森林」，當獵物族群崩解與毛皮商業獵捕夾擊，族群墜入滅絕漩渦。
+        </p>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        雲豹原本並非只生活在深山，中低海拔茂密的樟櫟闊葉林才是牠的原始核心家園。百年來人類開墾的推進，像推土機一樣將雲豹一步步逼向高山懸崖，最終在孤立中迎來族群崩潰。
+      </div>
+    </div>
+
+    <!-- [SLIDE 04] 原民文化神聖圖騰 -->
+    <div class="slide" data-title="文化神話：原住民神聖盟約">
+      <span class="slide-badge">SECTION 03 // CULTURAL HERITAGE</span>
+      <h2 class="slide-title">靈魂與圖騰：原住民神話中的神聖盟約</h2>
+      <p class="slide-subtitle">在現代科學記錄之前，台灣雲豹早已深植於南島民族的精神靈魂中</p>
+
+      <div class="grid-3">
+        <div class="card card-accent-gold">
+          <h3>魯凱族：祖靈神獸</h3>
+          <p>
+            傳說魯凱族先祖追隨雲豹足跡翻越中央山脈，尋得好茶舊社定居。族人自稱「雲豹的傳人」，視雲豹為神聖祖靈，傳統禁忌嚴格禁止獵捕。
+          </p>
+        </div>
+        <div class="card card-accent-cyan">
+          <h3>排灣族：尊榮 *likuljaw*</h3>
+          <p>
+            稱雲豹為 <em>likuljaw</em>，唯有貴族與頭目階層方能佩戴雲豹牙與披戴皮毛，代表領地主權與勇氣的崇高象徵。
+          </p>
+        </div>
+        <div class="card card-accent-rose">
+          <h3>黑熊彩繪傳說</h3>
+          <p>
+            布農、排灣與魯凱口傳：黑熊與雲豹互畫斑紋，雲豹貪玩將黑熊全身塗黑，僅胸前留下「V」字白斑；雲豹心懷愧意，吃剩的獵物留予黑熊，反映食性與空間分佈。
+          </p>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        在科學文獻記載之前，原住民族早已將雲豹寫入神話。雲豹與黑熊互畫花紋的傳說，巧妙地解釋了黑熊胸前的V型斑與雲豹的華麗斑紋，也反映了原民祖先對兩種頂級食肉目動物行為與空間分佈的敏銳洞察。
+      </div>
+    </div>
+
+    <!-- [SLIDE 05] 科學普查與滅絕宣告 -->
+    <div class="slide" data-title="科學普查：13年沉重答案">
+      <span class="slide-badge">SECTION 04 // SCIENTIFIC SURVEY</span>
+      <h2 class="slide-title">科學普查與滅絕宣告：13年的沉重答案</h2>
+      <p class="slide-subtitle">跨世紀的自動相機普查未獲任何痕跡，但法規與文化仍為牠保留一席之地</p>
+
+      <div class="grid-4" style="margin-bottom: 24px;">
+        <div class="metric-box">
+          <div class="metric-val">13 年</div>
+          <div class="metric-label">普查時間 (2001-2013)</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">600+</div>
+          <div class="metric-label">自動相機監測樣點</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val">10 萬+</div>
+          <div class="metric-label">累積生態底片底片數</div>
+        </div>
+        <div class="metric-box" style="border-color: rgba(244, 63, 94, 0.4);">
+          <div class="metric-val" style="color: var(--accent-rose);">0 筆</div>
+          <div class="metric-label">雲豹野外有效影像</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color: var(--accent-rose);">IUCN 評估：絕滅 (EX, 2014)</h3>
+          <p>國際自然保護聯盟（IUCN）根據長年地毯式科學監測結果，正式將台灣雲豹評定為滅絕物種。</p>
+        </div>
+        <div class="card">
+          <h3 style="color: var(--accent-gold);">台灣官方名錄：第一級瀕絕未除名</h3>
+          <p>主管機關考量原住民族傳統信仰對神聖動物的尊崇與情感認同，法規名錄上至今保留名列，未予正式除名。</p>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        長達13年的紅外線相機普查，用冰冷的科學數據宣告了最沉重的現實：台灣野外已無雲豹。雖然原民傳說與目擊傳聞不斷，但缺乏生物學實證下，2014年IUCN正式評定滅絕。
+      </div>
+    </div>
+
+    <!-- [SLIDE 06] 生態對位 I: 台灣黑熊 -->
+    <div class="slide" data-title="生態對位 I：台灣黑熊">
+      <span class="slide-badge">SECTION 05 // COMPARATIVE ECOLOGY I</span>
+      <h2 class="slide-title">生態對位 I：台灣黑熊 vs 台灣雲豹</h2>
+      <p class="slide-subtitle">同為陸域體型之最，卻演化出截然不同的生存策略與命運軌跡</p>
+
+      <div class="grid-2">
+        <div class="card card-accent-gold">
+          <h3>[[台灣黑熊]]：機會雜食與種子傳播者</h3>
+          <ul>
+            <li><strong>體型</strong>：成體 60~120 kg，台灣陸域體型最大哺乳類。</li>
+            <li><strong>食性</strong>：雖屬食肉目但 80%+ 採食植物堅果（殼斗科櫟樹），為森林種子長距離散播者。</li>
+            <li><strong>冬季調適</strong>：具[[冬季適應與非真正冬眠]]，垂直降遷至中低海拔取食橡實與微休眠。</li>
+            <li><strong>現存威脅</strong>：退縮至高山核心保護區，面臨非法金屬套索（山豬吊）斷肢危機。</li>
+          </ul>
+        </div>
+        <div class="card card-accent-cyan">
+          <h3>[[台灣雲豹]]：高階純肉食與樹棲伏擊者</h3>
+          <ul>
+            <li><strong>體型</strong>：成體 16~30 kg，台灣陸域最大純肉食貓科。</li>
+            <li><strong>食性</strong>：嚴格純肉食，專門捕殺中大型偶蹄類（山羌、野山羊、水鹿）調控數量。</li>
+            <li><strong>冬季調適</strong>：無冬眠機制，全年依賴夜行性捕食維持高能量代謝。</li>
+            <li><strong>歷史命運</strong>：因低海拔連續林帶被開墾切碎，缺乏替代棲地而走向絕滅。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        同屬食肉目，黑熊與雲豹演化出截然不同的生存哲學。黑熊化身為以堅果為主的雜食傳播者，利用冬季微休眠適應低溫；而雲豹維持純肉食伏擊。雲豹走後，黑熊成為高山最後的孤獨王者。
+      </div>
+    </div>
+
+    <!-- [SLIDE 07] 生態對位 II: 石虎 -->
+    <div class="slide" data-title="生態對位 II：石虎危機">
+      <span class="slide-badge">SECTION 06 // COMPARATIVE ECOLOGY II</span>
+      <h2 class="slide-title">生態對位 II：石虎 vs 台灣雲豹</h2>
+      <p class="slide-subtitle">雲豹滅絕後唯一倖存的原生貓科，正處於存亡臨界點的倒數時刻</p>
+
+      <div class="grid-2">
+        <div class="card card-accent-rose">
+          <h3 style="color: var(--accent-rose);">石虎的極度瀕危現況</h3>
+          <ul>
+            <li><strong>全台成熟個體</strong>：推估僅存 <strong style="color: var(--accent-gold);">400 ~ 600 隻</strong>，基因多樣性面臨瓶頸。</li>
+            <li><strong>淺山生態位</strong>：主要活動於海拔 500m 以下之[[台灣淺山農林生態系]]。</li>
+            <li><strong>害鼠剋星</strong>：嚴格純肉食，70%+ 捕食野鼠，為農村天然生物防治者。</li>
+          </ul>
+        </div>
+        <div class="card card-accent-rose">
+          <h3 style="color: var(--accent-rose);">當前三大致命危機</h3>
+          <ul>
+            <li><strong>[[路殺威脅]]</strong>：淺山公路網密布，夜間橫越道路頻遭車輛撞擊致死。</li>
+            <li><strong>外來游蕩犬圍攻</strong>：群聚流浪犬進入棲地，造成嚴重追咬致死與競爭排擠。</li>
+            <li><strong>農藥滅鼠劑二次中毒</strong>：取食體內殘留抗凝血劑的中毒野鼠導致內出血死亡。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        雲豹的悲劇正在石虎身上重演嗎？石虎是台灣最後的貓科動物，但牠生活在開發最劇烈的淺山農村。車輛路殺、野狗撕咬與農藥滅鼠劑，讓石虎的數量跌破600隻警戒線。保護石虎是我們避免第二種貓科滅絕的最後防線。
+      </div>
+    </div>
+
+    <!-- [SLIDE 08] 生態對位 III: 黑嘴端鳳頭燕鷗 -->
+    <div class="slide" data-title="生態對位 III：神話之鳥拉撒路奇蹟">
+      <span class="slide-badge">SECTION 07 // COMPARATIVE ECOLOGY III</span>
+      <h2 class="slide-title">生態對位 III：黑嘴端鳳頭燕鷗 vs 台灣雲豹</h2>
+      <p class="slide-subtitle">滅絕判定的反例：消失逾百年後在馬祖重現的「拉撒路物種」奇蹟</p>
+
+      <div class="grid-2">
+        <div class="card card-accent-blue">
+          <h3>[[黑嘴端鳳頭燕鷗]]（神話之鳥）</h3>
+          <ul>
+            <li><strong>百年失而復得</strong>：自 1937 年後長達 63 年無紀錄，2000 年由梁皆得在馬祖中島重新記錄，為生物學經典之[[拉撒路物種]]。</li>
+            <li><strong>極危現狀</strong>：全球總量少於 50~100 隻，列為全球最瀕危百種物種。</li>
+            <li><strong>軍事禁區歷史庇護</strong>：馬祖長達數十年之戰地政務管制，意外阻絕漁民登島採蛋（拾卵），成為神話之鳥倖存的保護傘。</li>
+          </ul>
+        </div>
+        <div class="card card-accent-gold">
+          <h3>雲豹缺乏保護傘的歷史代價</h3>
+          <ul>
+            <li><strong>本島山林開墾缺乏屏障</strong>：雲豹棲息於本島林地，在林木伐採與毛皮收購浪潮中完全暴露。</li>
+            <li><strong>拉撒路現象的客觀門檻</strong>：海鳥可藉外海險阻岩礁隱蔽繁殖；而大型陸生食肉動物若 13 年相機零紀錄，難以單憑目擊傳聞認定存活。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        黑嘴端鳳頭燕鷗被稱為「神話之鳥」，因為牠消失百年後重新回到人類視野。對比雲豹，燕鷗的倖存極大程度受益於冷戰軍事禁區的封閉保護。這證明了「降低人為干擾」對極危物種的繁衍有多麼關鍵。
+      </div>
+    </div>
+
+    <!-- [SLIDE 09] 綜合矩陣 -->
+    <div class="slide" data-title="綜合矩陣：台灣四大陸海空旗艦物種">
+      <span class="slide-badge">SECTION 08 // SYNTHESIS MATRIX</span>
+      <h2 class="slide-title">台灣四大陸海空旗艦保育物種矩陣</h2>
+      <p class="slide-subtitle">整合分類學階層、食性策略、核心生境與面臨危機之多維比對</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>台灣雲豹 (*†N. n. brachyura*)</th>
+              <th>台灣黑熊 (*U. t. formosanus*)</th>
+              <th>石虎 (*P. b. chinensis*)</th>
+              <th>黑嘴端鳳頭燕鷗 (*T. bernsteini*)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>分類 / 體型</strong></td>
+              <td>貓科 // 16~30 kg (大型)</td>
+              <td>熊科 // 60~120 kg (特大型)</td>
+              <td>貓科 // 3~6 kg (中小型)</td>
+              <td>鷗科 // 體長約 38 cm (海鳥)</td>
+            </tr>
+            <tr>
+              <td><strong>食性光譜</strong></td>
+              <td>嚴格肉食 (中大型偶蹄類)</td>
+              <td>雜食偏素 (植物橡實 >80%)</td>
+              <td>嚴格肉食 (小型野鼠 >70%)</td>
+              <td>海洋捕食 (表層小型魚類)</td>
+            </tr>
+            <tr>
+              <td><strong>核心棲地</strong></td>
+              <td>[[台灣中低海拔闊葉林]]</td>
+              <td>中高海拔闊葉與混合林</td>
+              <td>[[台灣淺山農林生態系]]</td>
+              <td>[[無人島礁與海岸濕地生態系]]</td>
+            </tr>
+            <tr>
+              <td><strong>IUCN 等級</strong></td>
+              <td><span class="status-badge status-ex">EX 野外絕滅</span></td>
+              <td><span class="status-badge status-vu">VU 易危</span></td>
+              <td><span class="status-badge status-cr">CR 極危</span></td>
+              <td><span class="status-badge status-cr">CR 極危</span></td>
+            </tr>
+            <tr>
+              <td><strong>現存族群</strong></td>
+              <td>野外已無存活族群</td>
+              <td>推估數百隻</td>
+              <td>僅存約 400 ~ 600 隻</td>
+              <td>全球估計 &lt; 50 ~ 100 隻</td>
+            </tr>
+            <tr>
+              <td><strong>致命危機</strong></td>
+              <td>歷史伐木開墾、毛皮獵捕</td>
+              <td>非法套索陷阱 (山豬吊)</td>
+              <td>[[路殺威脅]]、游蕩犬、毒餌</td>
+              <td>歷史拾卵、極端暴潮氣候</td>
+            </tr>
+            <tr>
+              <td><strong>庇護角色</strong></td>
+              <td>昔日森林頂級[[庇護種]]</td>
+              <td>高山連續森林庇護種</td>
+              <td>淺山里山環境次級庇護種</td>
+              <td>海洋孤島海鳥群聚庇護種</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        這張矩陣整合了台灣陸、海、空的旗艦物種。從已滅絕的雲豹，到高山的黑熊、淺山的石虎，再到外海無人島的燕鷗，牠們分別在不同空間維度扛起維繫台灣生態多樣性的重任。
+      </div>
+    </div>
+
+    <!-- [SLIDE 10] 再引入之辯 -->
+    <div class="slide" data-title="深思：亞洲雲豹再引入爭議">
+      <span class="slide-badge">SECTION 09 // CONSERVATION DILEMMA</span>
+      <h2 class="slide-title">爭議與深思：亞洲雲豹「再引入」之辯</h2>
+      <p class="slide-subtitle">當生態條件逐漸復甦，引進外來個體進行再野化（Rewilding）是否具備正當性？</p>
+
+      <div class="grid-2">
+        <div class="card card-accent-emerald">
+          <h3 style="color: var(--accent-emerald);">贊成方：重建營養級瀑布</h3>
+          <ul>
+            <li><strong>棲地承載力已復原</strong>：台灣中央山脈深山林相完整，水鹿、山羌族群豐沛。</li>
+            <li><strong>修復頂級生態功能</strong>：缺乏頂級掠食者導致草食偶蹄類過度啃食林木幼苗。</li>
+            <li><strong>國際分類學支持</strong>：2017 分類研究認定台灣雲豹與亞洲大陸雲豹無亞種遺傳壁壘。</li>
+          </ul>
+        </div>
+        <div class="card card-accent-amber">
+          <h3 style="color: var(--accent-gold);">保留與反對方：文化認同挑戰</h3>
+          <ul>
+            <li><strong>非原生神獸認同</strong>：排灣族與魯凱族認為外來亞洲雲豹並非傳說中的 <em>likuljaw</em>。</li>
+            <li><strong>缺乏社會授權</strong>：再野化計畫若未獲部落深度參與，容易激發原漢土地與文化衝突。</li>
+            <li><strong>資源優先序考量</strong>：應將有限的保育資源優先投入拯救現存之石虎與黑熊。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        既然雲豹在台灣滅絕了，能不能從國外引進亞洲雲豹野放復育？生物學上棲地與食物都準備好了；但在文化層面，原住民族認為那不是屬於這座島嶼的神獸。這提醒我們：現代保育絕不只是生物學計算，更關乎歷史與文化認同。
+      </div>
+    </div>
+
+    <!-- [SLIDE 11] 現代保育啟示 -->
+    <div class="slide" data-title="啟示：不再讓石虎步上後塵">
+      <span class="slide-badge">SECTION 10 // CONSERVATION ACTION</span>
+      <h2 class="slide-title">現代保育啟示：不再讓石虎步上後塵</h2>
+      <p class="slide-subtitle">雲豹的悲劇給予台灣社會最沉痛的教訓——拯救物種必須在防線崩潰之前</p>
+
+      <div class="grid-3">
+        <div class="card card-accent-gold">
+          <h3>構築跨海拔庇護網</h3>
+          <p>
+            將高山（黑熊）、淺山（石虎）與海岸島礁（燕鷗）串聯成連續生態廊道，打破棲地片段化孤島效應。
+          </p>
+        </div>
+        <div class="card card-accent-rose">
+          <h3>急迫解決人獸交界威脅</h3>
+          <p>
+            在淺山公路廣設生態廊道與動物防護網降低[[路殺威脅]]，並積極移除非法獸夾與推廣友善農作禁絕滅鼠劑。
+          </p>
+        </div>
+        <div class="card card-accent-cyan">
+          <h3>果斷介入而非坐等奇蹟</h3>
+          <p>
+            不能依賴「拉撒路效應」的僥倖心態；必須在石虎族群尚未跌破滅絕漩渦臨界前全面投入保育資源。
+          </p>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        雲豹留給我們最寶貴的遺產，是警醒。今天我們看著石虎，就像百年前看著逐漸消失的雲豹。我們不能等物種消失後才去尋找神話，而必須在當下，把路殺防護網、友善農作與生態廊道落實到位。
+      </div>
+    </div>
+
+    <!-- [SLIDE 12] 結語頁 -->
+    <div class="slide" data-title="結語：山林失落的拼圖">
+      <div style="text-align: center; max-width: 850px; margin: 0 auto;">
+        <span class="slide-badge">FINAL CHAPTER // CONCLUSION</span>
+        <h2 style="font-size: 3.2rem; font-weight: 800; line-height: 1.2; margin: 16px 0 28px 0; color: #fff;">
+          山林失落的拼圖
+        </h2>
+        <div class="card" style="margin-bottom: 36px; padding: 28px; border-color: rgba(245, 158, 11, 0.3); background: rgba(15, 23, 42, 0.85);">
+          <p style="font-size: 1.25rem; font-weight: 300; line-height: 1.8; color: #f1f5f9;">
+            「雲豹已經奔入神話，但黑熊、石虎與神話之鳥依然在山林與海風中喘息。<br>
+            <span style="color: var(--accent-gold); font-weight: 600;">守護牠們，就是守護台灣生態系未曾完整的靈魂。</span>」
+          </p>
+        </div>
+
+        <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim); display: flex; justify-content: center; gap: 24px;">
+          <span>文獻筆記：notes/20261116-台灣雲豹歷史與保育物種對比研究.md</span>
+          <span>知識庫：TAICA LLM WIKI</span>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        雲豹已奔向神話，但牠的故事將繼續守護這座島嶼的其他生命。感謝大家的聆聽，歡迎提問與交流！
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Controls -->
+  <div class="footer-meta">
+    <span id="currentTitle">山林失落的拼圖</span>
+  </div>
+
+  <div class="controls-pill">
+    <button class="control-btn" id="prevBtn" title="上一頁 (◀)">◀</button>
+    <div class="slide-counter" id="slideCounter">01 / 12</div>
+    <button class="control-btn" id="nextBtn" title="下一頁 (▶)">▶</button>
+    <div style="width: 1px; height: 16px; background: rgba(255,255,255,0.15); margin: 0 4px;"></div>
+    <button class="control-btn" id="notesToggleBtn" title="演講者備忘稿 (N)">📝 筆記</button>
+    <button class="control-btn" id="overviewBtn" title="簡報概覽 (ESC)">▦ 概覽</button>
+    <button class="control-btn" id="fullscreenBtn" title="全螢幕 (F)">⛶ 全螢幕</button>
+  </div>
+
+  <!-- Speaker Notes Drawer -->
+  <div class="notes-drawer" id="notesDrawer">
+    <div class="notes-header">
+      <span>SPEAKER NOTES // 演講者備忘講稿</span>
+      <button class="control-btn" id="closeNotesBtn" style="padding: 2px 8px;">✕ 關閉</button>
+    </div>
+    <div class="notes-content" id="notesContent">
+      備忘稿載入中...
+    </div>
+  </div>
+
+  <!-- Overview Grid Modal -->
+  <div class="overview-grid" id="overviewGrid"></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const currentTitle = document.getElementById('currentTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesContent = document.getElementById('notesContent');
+    const notesToggleBtn = document.getElementById('notesToggleBtn');
+    const closeNotesBtn = document.getElementById('closeNotesBtn');
+    const overviewBtn = document.getElementById('overviewBtn');
+    const overviewGrid = document.getElementById('overviewGrid');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    // Build Overview Grid
+    slides.forEach((slide, index) => {
+      const thumb = document.createElement('div');
+      thumb.className = `overview-thumb ${index === 0 ? 'active' : ''}`;
+      const title = slide.getAttribute('data-title') || `Slide ${index + 1}`;
+      thumb.innerHTML = `
+        <div class="overview-thumb-num">PAGE ${(index + 1).toString().padStart(2, '0')}</div>
+        <div class="overview-thumb-title">${title}</div>
+      `;
+      thumb.addEventListener('click', () => {
+        goToSlide(index);
+        toggleOverview(false);
+      });
+      overviewGrid.appendChild(thumb);
+    });
+
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentIndex);
+      });
+
+      // Update Overview Thumbnails Active State
+      const thumbs = overviewGrid.querySelectorAll('.overview-thumb');
+      thumbs.forEach((thumb, idx) => {
+        thumb.classList.toggle('active', idx === currentIndex);
+      });
+
+      // Update Progress Bar
+      const progress = ((currentIndex + 1) / totalSlides) * 100;
+      progressBar.style.width = `${progress}%`;
+
+      // Update Counter & Footer
+      slideCounter.textContent = `${(currentIndex + 1).toString().padStart(2, '0')} / ${totalSlides.toString().padStart(2, '0')}`;
+      const activeSlide = slides[currentIndex];
+      currentTitle.textContent = activeSlide.getAttribute('data-title') || '';
+
+      // Update Speaker Notes
+      const noteElem = activeSlide.querySelector('.slide-note-content');
+      notesContent.textContent = noteElem ? noteElem.textContent.trim() : '此頁無額外演講者備忘稿。';
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentIndex = index;
+        updateSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < totalSlides - 1) {
+        goToSlide(currentIndex + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        goToSlide(currentIndex - 1);
+      }
+    }
+
+    function toggleNotes(force) {
+      const isOpen = force !== undefined ? force : !notesDrawer.classList.contains('open');
+      notesDrawer.classList.toggle('open', isOpen);
+    }
+
+    function toggleOverview(force) {
+      const isOpen = force !== undefined ? force : !overviewGrid.classList.contains('open');
+      overviewGrid.classList.toggle('open', isOpen);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.log(err));
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // Keyboard Event Listener
+    document.addEventListener('keydown', (e) => {
+      if (overviewGrid.classList.contains('open')) {
+        if (e.key === 'Escape') {
+          toggleOverview(false);
+        }
+        return;
+      }
+
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case ' ':
+        case 'PageDown':
+          e.preventDefault();
+          nextSlide();
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+        case 'PageUp':
+          e.preventDefault();
+          prevSlide();
+          break;
+        case 'Home':
+          e.preventDefault();
+          goToSlide(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+          break;
+        case 'n':
+        case 'N':
+        case 's':
+        case 'S':
+          e.preventDefault();
+          toggleNotes();
+          break;
+        case 'Escape':
+        case 'o':
+        case 'O':
+          e.preventDefault();
+          toggleOverview();
+          break;
+        case 'f':
+        case 'F':
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+      }
+    });
+
+    // Button Listeners
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+    notesToggleBtn.addEventListener('click', () => toggleNotes());
+    closeNotesBtn.addEventListener('click', () => toggleNotes(false));
+    overviewBtn.addEventListener('click', () => toggleOverview());
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    // Initial Render
+    updateSlide();
+  </script>
+</body>
+</html>
