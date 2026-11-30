@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>島嶼神獸的守護者——台灣保育類動物特遣隊 × 國中生日常守護行動指南</title>
+  <style>
+    :root {
+      --bg-dark: #070b12;
+      --bg-surface: rgba(15, 23, 42, 0.78);
+      --bg-card: rgba(30, 41, 59, 0.6);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(245, 158, 11, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-gold: #fbbf24;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-blue: #38bdf8;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+      --transition-speed: 0.38s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* Modern Geometric Background Grid */
+    .geo-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: 
+        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      pointer-events: none;
+    }
+
+    /* Subtle Geometric Corner Crosshairs */
+    .corner-decor {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .corner-tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+    .corner-tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+    .corner-br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+
+    /* Top Progress Bar */
+    .progress-bar-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 100;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald), var(--accent-amber));
+      transition: width 0.3s ease;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Top Bar Header */
+    .header-bar {
+      position: absolute;
+      top: 20px;
+      left: 40px;
+      right: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+    }
+    .indicator-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    /* Deck Viewport */
+    .deck-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    /* Slide Box */
+    .slide {
+      position: absolute;
+      width: 90vw;
+      max-width: 1240px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity var(--transition-speed) ease, transform var(--transition-speed) ease;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Badge & Typography */
+    .slide-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--accent-emerald);
+      border-left: 3px solid var(--accent-emerald);
+      margin-bottom: 12px;
+      align-self: flex-start;
+    }
+    .slide-title {
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+    .slide-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* Layout Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    /* Geometric Glass Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 22px;
+      position: relative;
+      backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+    }
+    .card-accent-gold { border-top: 3px solid var(--accent-amber); }
+    .card-accent-emerald { border-top: 3px solid var(--accent-emerald); }
+    .card-accent-cyan { border-top: 3px solid var(--accent-cyan); }
+    .card-accent-rose { border-top: 3px solid var(--accent-rose); }
+    .card-accent-blue { border-top: 3px solid var(--accent-blue); }
+
+    .card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card ul {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .card ul {
+      list-style-type: none;
+    }
+    .card ul li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 8px;
+    }
+    .card ul li::before {
+      content: "▶";
+      position: absolute;
+      left: 0;
+      font-size: 0.7rem;
+      color: var(--accent-emerald);
+      top: 4px;
+    }
+
+    /* Metric Counters */
+    .metric-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    /* Interactive Action Checklist Card */
+    .action-card {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .action-card:hover {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--accent-emerald);
+      transform: scale(1.02);
+    }
+    .action-card.checked {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent-emerald);
+    }
+    .action-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* Step Badge */
+    .step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+    }
+
+    /* Floating Navigation Controls */
+    .controls-pill {
+      position: fixed;
+      bottom: 24px;
+      right: 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 14px;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    .control-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .control-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      padding: 0 8px;
+    }
+
+    /* Left Bottom Indicator */
+    .footer-meta {
+      position: fixed;
+      bottom: 24px;
+      left: 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      z-index: 100;
+    }
+
+    /* Speaker Notes Modal */
+    .notes-drawer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(8, 12, 20, 0.96);
+      border-top: 2px solid var(--accent-emerald);
+      backdrop-filter: blur(20px);
+      padding: 24px 44px;
+      z-index: 200;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 42vh;
+      overflow-y: auto;
+    }
+    .notes-drawer.open {
+      transform: translateY(0);
+    }
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      color: var(--accent-emerald);
+      font-size: 0.85rem;
+    }
+    .notes-content {
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      line-height: 1.7;
+    }
+
+    /* Overview Modal Grid */
+    .overview-grid {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 18, 0.95);
+      backdrop-filter: blur(24px);
+      z-index: 300;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      padding: 50px 40px 40px 40px;
+      overflow-y: auto;
+    }
+    .overview-grid.open {
+      display: grid;
+    }
+    .overview-thumb {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .overview-thumb:hover {
+      border-color: var(--accent-emerald);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6);
+    }
+    .overview-thumb.active {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .overview-thumb-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .overview-thumb-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-emerald);
+    }
+
+    /* Tech Polygon Cut */
+    .tech-poly {
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tech Geometric Decor -->
+  <div class="geo-bg"></div>
+  <div class="corner-decor corner-tl"></div>
+  <div class="corner-decor corner-tr"></div>
+  <div class="corner-decor corner-bl"></div>
+  <div class="corner-decor corner-br"></div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="header-bar">
+    <div class="header-pill">
+      <div class="indicator-dot"></div>
+      <span>TAICA ANIMAL LLM WIKI // JUNIOR HIGH CONSERVATION CLASS</span>
+    </div>
+    <div class="header-pill">
+      <span>TOPIC: TAIWAN WILDLIFE & CITIZEN ACTION</span>
+    </div>
+  </div>
+
+  <!-- Deck Viewport -->
+  <div class="deck-viewport">
+
+    <!-- [SLIDE 01] 封面頁 -->
+    <div class="slide active" data-title="封面：島嶼神獸的守護者">
+      <div style="text-align: center; max-width: 900px; margin: 0 auto;">
+        <span class="slide-badge">⚡ 國中環境教育特刊 // ECOLOGICAL CITIZEN ACTION</span>
+        <h1 style="font-size: 3.6rem; font-weight: 800; line-height: 1.15; margin: 16px 0 20px 0; background: linear-gradient(135deg, #ffffff 40%, #10b981 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+          島嶼神獸的守護者
+        </h1>
+        <p style="font-size: 1.3rem; color: var(--text-muted); margin-bottom: 36px; font-weight: 300;">
+          台灣保育類動物特遣隊 × 國中生日常守護行動指南
+        </p>
+
+        <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 36px;">
+          <div class="header-pill" style="border-color: rgba(16, 185, 129, 0.3);">
+            <span style="color: var(--accent-emerald);">● 目標受眾</span>
+            <span>國中七至九年級學生</span>
+          </div>
+          <div class="header-pill" style="border-color: rgba(245, 158, 11, 0.3);">
+            <span style="color: var(--accent-gold);">● 核心任務</span>
+            <span>解鎖「日常生活 4 大守護行動」</span>
+          </div>
+        </div>
+
+        <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim);">
+          [按方向鍵 ▶ 或 空白鍵 開始學習 // 按 N 展開講者講稿 // 按 ESC 瀏覽全頁面]
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        各位同學好！大家平常喜歡看動漫或玩寶可夢嗎？其實台灣這座小島，就是一座真實版的神奇寶貝島！從高山到海島，我們身邊生活著好多身懷絕技的動物鄰居。今天這堂課不考死記硬背，我們要一起化身為「島嶼神獸的守護者」，領取屬於我們的日常行動指南！
+      </div>
+    </div>
+
+    <!-- [SLIDE 02] 雲豹警鐘 -->
+    <div class="slide" data-title="歷史警鐘：台灣雲豹給我們的一堂課">
+      <span class="slide-badge">LESSON 01 // EXTINCTION IS FOREVER</span>
+      <h2 class="slide-title">歷史警鐘：台灣雲豹給我們的一堂課</h2>
+      <p class="slide-subtitle">台灣唯一原生大型貓科動物的消逝，告訴我們「滅絕是無法逆轉的單行道」</p>
+
+      <div class="grid-2">
+        <div class="card card-accent-gold tech-poly">
+          <h3>🐆 雲豹的「神獸級」超能力</h3>
+          <ul>
+            <li><strong>樹冠頂級獵手</strong>：尾巴長達 90 公分（幾與身體等長），能在高樹上倒掛、飛躍跳捕獼猴。</li>
+            <li><strong>由上而下的致命撲殺</strong>：潛伏在橫枝上，等山羌、水鹿走過時自空中垂直俯衝制伏。</li>
+            <li><strong>原住民神聖盟約</strong>：魯凱族尊為引路的祖靈神獸，排灣族以 *likuljaw* 牙齒象徵貴族尊榮。</li>
+          </ul>
+        </div>
+        <div class="card card-accent-rose tech-poly">
+          <h3>📉 13 年地毯式搜尋的沉痛答案</h3>
+          <ul>
+            <li><strong>消失的主因</strong>：低海拔闊葉林遭大量砍伐開墾，失去連續家園，加上過度獵捕。</li>
+            <li><strong>冰冷科學普查</strong>：屏科大團隊在深山裝設 600 多台自動相機、歷時 13 年，**雲豹照片紀錄為 0**。</li>
+            <li><strong>永遠的警示</strong>：2014 年 IUCN 評定野外絕滅（EX）。<strong style="color: var(--accent-rose);">保護動物不能等牠快不見了才開始！</strong></li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        畫面上這隻長著華麗雲朵花紋的大貓，叫做「台灣雲豹」。牠曾是台灣森林最強的獵手，但很遺憾，在 2014 年被國際判定滅絕了。科學家在深山裡架設了 600 多台相機，找了整整 13 年，一張照片都沒有拍到。雲豹用牠的消失告訴我們最殘酷的一件事：滅絕是單行道，一旦失去就再也救不回來了！
+      </div>
+    </div>
+
+    <!-- [SLIDE 03] 石虎危機 -->
+    <div class="slide" data-title="淺山小霸王：石虎與牠的現代危機">
+      <span class="slide-badge">LESSON 02 // COEXISTENCE WITH CITIZENS</span>
+      <h2 class="slide-title">淺山小霸王：石虎與牠的現代生活危機</h2>
+      <p class="slide-subtitle">雲豹滅絕後台灣唯一的原生貓科動物，全台僅存 400~600 隻的生存倒數！</p>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="card card-accent-emerald">
+          <div class="metric-badge" style="color: var(--accent-emerald);">捕鼠英雄</div>
+          <p style="font-size: 0.9rem;"><strong>不是家貓！</strong>招牌特徵是「耳後黑底白斑」與「眼周白縱線」。70% 主食為野鼠，是農夫最棒的捕鼠神隊友！</p>
+        </div>
+        <div class="card card-accent-rose">
+          <div class="metric-badge" style="color: var(--accent-rose);">400-600隻</div>
+          <p style="font-size: 0.9rem;"><strong>極度瀕危！</strong>生活在海拔 500 公尺以下的淺山農村，與人類生活圈全面交疊，族群跌破警戒線。</p>
+        </div>
+        <div class="card card-accent-gold">
+          <div class="metric-badge" style="color: var(--accent-gold);">三大殺手</div>
+          <p style="font-size: 0.9rem;">1. 橫越馬路遭車撞（[[路殺威脅]]）<br>2. 遭野外成群遊蕩犬咬死<br>3. 吃了中毒老鼠引發農藥內出血</p>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(244, 63, 94, 0.08); border-color: rgba(244, 63, 94, 0.3);">
+        <p style="color: #fda4af; font-weight: 600;">
+          ⚠️ 思考題：石虎就在離我們不遠的苗栗、南投淺山，牠們每天都在過馬路求生存。我們能幫牠們避開車輛與毒藥嗎？
+        </p>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        雲豹離開後，石虎成為台灣最後唯一的原生野生貓科動物！大家注意看，牠耳朵後面有白斑，不是一般家貓喔。石虎生活在我們身邊的淺山和果園，每天辛勤幫農夫抓老鼠。但因為離人類太近，全台灣竟然只剩不到 600 隻！過馬路被車撞死、被野狗咬死、吃了中毒老鼠死掉，石虎隨時可能步上雲豹的後塵！
+      </div>
+    </div>
+
+    <!-- [SLIDE 04] 黑熊與狐蝠 -->
+    <div class="slide" data-title="日夜造林二人組：黑熊與狐蝠">
+      <span class="slide-badge">LESSON 03 // DAY & NIGHT REFORESTATION</span>
+      <h2 class="slide-title">日夜造林二人組：台灣黑熊與台灣狐蝠</h2>
+      <p class="slide-subtitle">白天的高山巡邏員 ＋ 夜晚的海島飛行俠，維繫整座島嶼森林的生命繁衍</p>
+
+      <div class="grid-2">
+        <div class="card card-accent-gold">
+          <h3>🐻 台灣黑熊（高山日間造林巡邏員）</h3>
+          <ul>
+            <li><strong>體型之最</strong>：60~120 kg，胸前有帥氣白色「V」字胸斑。</li>
+            <li><strong>80% 都吃素</strong>：熱愛殼斗科堅果（橡實）與漿果，不是只會吃肉的大怪物。</li>
+            <li><strong>森林播種機</strong>：一天走上幾十公里，排遺把堅果種子帶到高山各處發芽。</li>
+            <li><strong>殘酷威脅</strong>：深山裡的非法鋼索陷阱（山豬吊）讓許多黑熊斷掌斷指。</li>
+          </ul>
+        </div>
+        <div class="card card-accent-cyan">
+          <h3>🦇 台灣狐蝠（夜間海岸飛行造林師）</h3>
+          <ul>
+            <li><strong>展翼 1 公尺巨蝠</strong>：頭長得像可愛小狐狸，<strong style="color: var(--accent-cyan);">完全不用超音波！</strong></li>
+            <li><strong>靠大眼與靈敏嗅覺</strong>：黑夜中精準找到成熟榕樹果實，倒吊樹上大快朵頤。</li>
+            <li><strong>吐「食繭」播種</strong>：吸乾果汁後吐出纖維渣，幫海岸林無傷傳播榕樹種子。</li>
+            <li><strong>城市威脅</strong>：市區水岸榕樹被大剃光頭、夜晚刺眼景觀強光干擾覓食。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        這兩位是台灣森林的「日夜造林特遣隊」！白天的台灣黑熊走在中央山脈，吃堅果幫大樹播種；晚上的台灣狐蝠在花蓮市區和龜山島，完全不發射超音波，而是靠著大眼睛吃榕樹果實，吐出食繭傳播種子。牠們是天然的造林工程師，一旦牠們消失，整個森林和大樹的更新就會停擺。
+      </div>
+    </div>
+
+    <!-- [SLIDE 05] 保護傘效應 -->
+    <div class="slide" data-title="生態骨牌：什麼是「庇護種（保護傘）」？">
+      <span class="slide-badge">LESSON 04 // THE UMBRELLA EFFECT</span>
+      <h2 class="slide-title">大自然的骨牌效應：什麼是「庇護種（保護傘）」？</h2>
+      <p class="slide-subtitle">為什麼保育專家總是以黑熊、石虎為主角？因為保護一隻，就等於守護一千隻！</p>
+
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="card card-accent-gold" style="text-align: center;">
+          <div style="font-size: 2.6rem; margin-bottom: 8px;">☂️</div>
+          <h3>撐起一把大雨傘</h3>
+          <p>像石虎、黑熊這類需要廣闊活動空間的動物，被稱為「[[庇護種]]（保護傘物種）」。</p>
+        </div>
+        <div class="card card-accent-emerald" style="text-align: center;">
+          <div style="font-size: 2.6rem; margin-bottom: 8px;">🌿</div>
+          <h3>傘下的整座森林</h3>
+          <p>為了讓石虎安全生活，我們必須保護整片無毒農田、維持樹林連續、杜絕環境殺蟲劑。</p>
+        </div>
+        <div class="card card-accent-cyan" style="text-align: center;">
+          <div style="font-size: 2.6rem; margin-bottom: 8px;">🐸</div>
+          <h3>千百生命同時獲救</h3>
+          <p>結果同一片土地上的<strong>穿山甲、白鼻心、翡翠樹蛙、野鳥與純淨水源</strong>，全都在傘下得救！</p>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.3);">
+        <p style="font-size: 1rem; color: #a7f3d0; text-align: center;">
+          💡 <strong>核心觀念</strong>：保育不是只偏心救一隻可愛動物，而是以牠為「守護者鑰匙」，保全整個生態系的完整！
+        </p>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        很多同學會問：「自然界動物那麼多，為什麼大家總是在宣導石虎、黑熊？」生物學上有個很酷的概念叫做「庇護種」，就像撐起一把超大的保護傘。一隻石虎需要好幾百公頃乾淨的森林，只要我們保護好石虎的家，同一片森林裡的穿山甲、青蛙、野鳥甚至乾淨的泥土與溪水，全都一起被這把大傘保護下來了！
+      </div>
+    </div>
+
+    <!-- [SLIDE 06] 國中生日常四大行動 -->
+    <div class="slide" data-title="重頭戲：國中生日常 4 大守護行動">
+      <span class="slide-badge">LESSON 05 // ACTION BLUEPRINT</span>
+      <h2 class="slide-title">重頭戲：身為國中生，我們能做什麼？</h2>
+      <p class="slide-subtitle">保育絕不是科學家的專利！這 4 件小事，我們今天在日常生活中就能做到：</p>
+
+      <div class="grid-4">
+        <div class="action-card" onclick="this.classList.toggle('checked')">
+          <div class="action-tag">ACTION 01 // 慢速守護</div>
+          <h3 style="color: var(--accent-gold);">🚗 提醒爸媽開慢點</h3>
+          <p>跟家人開車經過苗栗、南投等淺山路段，看到<strong>「石虎出沒」</strong>黃色標誌，提醒開車大人放慢車速，拯救過馬路的野生動物！</p>
+        </div>
+        <div class="action-card" onclick="this.classList.toggle('checked')">
+          <div class="action-tag">ACTION 02 // 友善消費</div>
+          <h3 style="color: var(--accent-emerald);">🍎 認明友善農作標章</h3>
+          <p>陪爸媽逛全聯、超市時，指認<strong>「友善石虎農作標章」</strong>的水果與米，用消費力量鼓勵農夫不灑滅鼠毒餌。</p>
+        </div>
+        <div class="action-card" onclick="this.classList.toggle('checked')">
+          <div class="action-tag">ACTION 03 // 責任飼主</div>
+          <h3 style="color: var(--accent-rose);">🐕 毛孩不放養、不棄養</h3>
+          <p>家裡的狗狗貓貓務必<strong>牽繩、打晶片、絕不棄養</strong>！戶外遊玩不隨意餵食流浪狗，切斷遊蕩動物侵擾山林咬傷石虎。</p>
+        </div>
+        <div class="action-card" onclick="this.classList.toggle('checked')">
+          <div class="action-tag">ACTION 04 // 源頭減塑</div>
+          <h3 style="color: var(--accent-cyan);">🥤 少喝一杯手搖塑膠杯</h3>
+          <p>自備環保杯與購物袋，參與淨灘。少丟一個塑膠袋，就能避免外海島礁的<strong>「神話之鳥」黑嘴端鳳頭燕鷗</strong>誤食塑膠致死！</p>
+        </div>
+      </div>
+      <p style="margin-top: 16px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim); text-align: center;">
+        [提示：點擊上方任一卡片可標記為「我已承諾實踐」✅]
+      </p>
+      <div class="slide-note-content" style="display:none;">
+        來到大家最關心的問題：「老師，我又不是野生動物學者，我只是一個國中生，能幫上什麼忙？」其實我們的力量超級強大！第一，坐在爸爸媽媽的車上時，看到石虎牌子，提醒一句「開慢一點」，你就在拯救一條生命；第二，家裡的毛小孩不放養、不棄養，在山裡不餵食流浪狗；第三，買水果時鼓勵家人挑選友善石虎標章；第四，少用一個塑膠袋。保育就在我們每天的生活選擇裡！
+      </div>
+    </div>
+
+    <!-- [SLIDE 07] 野生動物通報三步驟 -->
+    <div class="slide" data-title="應急指南：野生動物通報 3 步驟">
+      <span class="slide-badge">LESSON 06 // EMERGENCY RESPONSE</span>
+      <h2 class="slide-title">遇到受傷野生動物怎麼辦？（通報 3 步驟）</h2>
+      <p class="slide-subtitle">千萬不要帶回家當寵物！冷靜記下這三個標準通報動作：</p>
+
+      <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="card card-accent-cyan">
+          <div class="step-num">01</div>
+          <h3>保持安全距離</h3>
+          <p><strong>不接觸、不餵食、不驚擾！</strong>野生動物受傷驚恐時會本能反咬防衛，請退後至少 5 公尺安全距離，並防止路人圍觀。</p>
+        </div>
+        <div class="card card-accent-gold">
+          <div class="step-num" style="color: var(--accent-gold); border-color: var(--accent-gold);">02</div>
+          <h3>手機拍照與記錄地標</h3>
+          <p>站在安全處用手機拍下動物外觀，並記下<strong>確切門牌號碼、電線桿黃色編號牌、或 Google Map 經緯度定位</strong>。</p>
+        </div>
+        <div class="card card-accent-emerald">
+          <div class="step-num" style="color: var(--accent-emerald); border-color: var(--accent-emerald);">03</div>
+          <h3>立刻通報求救電話</h3>
+          <p>
+            市民救傷通報熱線：<strong style="color: #fff; font-size: 1.1rem;">撥打 1999</strong><br>
+            黑熊與高山野生動物：<strong style="color: #fff; font-size: 1.1rem;">0800-000-930</strong><br>
+            交由專業保育救傷單位接手！
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="background: rgba(6, 182, 212, 0.08); border-color: rgba(6, 182, 212, 0.3);">
+        <p style="color: #67e8f9; font-weight: 600; text-align: center;">
+          🚫 <strong>切記鐵律</strong>：私自將野生動物抓回家飼養，不僅觸犯《野生動物保育法》，更容易讓傷鳥幼獸因餵錯食物喪命！
+        </p>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        如果有一天你在路邊或野外，真的遇到受傷的鳥類、穿山甲或是石虎幼獸，千萬不要伸手去抓回家養！野生動物受到驚嚇可能會咬人，而且私自飼養是違法的。正確做法三步驟：保持距離、手機拍照定位、立刻請大人撥打 1999！你的冷靜通報，就是牠活下來的關鍵機會。
+      </div>
+    </div>
+
+    <!-- [SLIDE 08] 結語頁 -->
+    <div class="slide" data-title="結語：我們都是島嶼神獸的守護者">
+      <div style="text-align: center; max-width: 860px; margin: 0 auto;">
+        <span class="slide-badge">FINAL MISSION // EMPOWERMENT</span>
+        <h2 style="font-size: 3.2rem; font-weight: 800; line-height: 1.2; margin: 16px 0 24px 0; color: #fff;">
+          我們都是島嶼神獸的守護者
+        </h2>
+        
+        <div class="card" style="margin-bottom: 30px; padding: 26px; border-color: rgba(16, 185, 129, 0.35); background: rgba(15, 23, 42, 0.88);">
+          <p style="font-size: 1.25rem; font-weight: 300; line-height: 1.8; color: #f8fafc;">
+            「台灣雲豹奔入了歷史神話，<br>
+            但黑熊、石虎、燕鷗與狐蝠依然在山海之間努力呼吸著。<br>
+            <span style="color: var(--accent-emerald); font-weight: 700;">守護這座島嶼的生命網絡，就在我們今天的一念之間！</span>」
+          </p>
+        </div>
+
+        <div class="grid-2" style="max-width: 680px; margin: 0 auto 30px auto;">
+          <div class="card card-accent-gold" style="padding: 16px;">
+            <div style="font-weight: 700; color: var(--accent-gold); margin-bottom: 4px;">🎯 今日課後挑戰</div>
+            <p style="font-size: 0.88rem;">回家跟爸爸媽媽分享：「開車遇到石虎路牌要開慢點」或「去超市找友善石虎標章」！</p>
+          </div>
+          <div class="card card-accent-cyan" style="padding: 16px;">
+            <div style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 4px;">📚 知識庫來源</div>
+            <p style="font-size: 0.88rem;">TAICA LLM Wiki 生態知識庫專案 // 嚴格依循知識圖譜無幻覺編譯</p>
+          </div>
+        </div>
+
+        <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-dim);">
+          謝謝大家的聆聽！讓我們一起用行動守護台灣的野生動物朋友！
+        </div>
+      </div>
+      <div class="slide-note-content" style="display:none;">
+        同學們，台灣的生態就像一張大網，雲豹的那一角已經破掉了。但只要我們每一個人願意做出小小改變——開車慢一點、毛孩管好、少用一個塑膠袋——我們就能把這張網重新織好。今天開始，讓我們一起當台灣神獸的守護者！謝謝大家！
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <div class="footer-meta">
+    <span id="currentTitle">島嶼神獸的守護者</span>
+  </div>
+
+  <div class="controls-pill">
+    <button class="control-btn" id="prevBtn" title="上一頁 (◀)">◀</button>
+    <div class="slide-counter" id="slideCounter">01 / 08</div>
+    <button class="control-btn" id="nextBtn" title="下一頁 (▶)">▶</button>
+    <div style="width: 1px; height: 16px; background: rgba(255,255,255,0.15); margin: 0 4px;"></div>
+    <button class="control-btn" id="notesToggleBtn" title="演講者備忘講稿 (N)">📝 講稿</button>
+    <button class="control-btn" id="overviewBtn" title="簡報概覽 (ESC)">▦ 概覽</button>
+    <button class="control-btn" id="fullscreenBtn" title="全螢幕模式 (F)">⛶ 全螢幕</button>
+  </div>
+
+  <!-- Speaker Notes Modal -->
+  <div class="notes-drawer" id="notesDrawer">
+    <div class="notes-header">
+      <span>SPEAKER NOTES // 教師演講備忘講稿</span>
+      <button class="control-btn" id="closeNotesBtn" style="padding: 2px 8px;">✕ 關閉</button>
+    </div>
+    <div class="notes-content" id="notesContent">
+      備忘稿載入中...
+    </div>
+  </div>
+
+  <!-- Overview Grid Modal -->
+  <div class="overview-grid" id="overviewGrid"></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const currentTitle = document.getElementById('currentTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesContent = document.getElementById('notesContent');
+    const notesToggleBtn = document.getElementById('notesToggleBtn');
+    const closeNotesBtn = document.getElementById('closeNotesBtn');
+    const overviewBtn = document.getElementById('overviewBtn');
+    const overviewGrid = document.getElementById('overviewGrid');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    // Build Overview Grid
+    slides.forEach((slide, index) => {
+      const thumb = document.createElement('div');
+      thumb.className = `overview-thumb ${index === 0 ? 'active' : ''}`;
+      const title = slide.getAttribute('data-title') || `Slide ${index + 1}`;
+      thumb.innerHTML = `
+        <div class="overview-thumb-num">SLIDE ${(index + 1).toString().padStart(2, '0')}</div>
+        <div class="overview-thumb-title">${title}</div>
+      `;
+      thumb.addEventListener('click', () => {
+        goToSlide(index);
+        toggleOverview(false);
+      });
+      overviewGrid.appendChild(thumb);
+    });
+
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentIndex);
+      });
+
+      // Update Overview Thumbnails
+      const thumbs = overviewGrid.querySelectorAll('.overview-thumb');
+      thumbs.forEach((thumb, idx) => {
+        thumb.classList.toggle('active', idx === currentIndex);
+      });
+
+      // Update Progress Bar
+      const progress = ((currentIndex + 1) / totalSlides) * 100;
+      progressBar.style.width = `${progress}%`;
+
+      // Update Counter & Footer Title
+      slideCounter.textContent = `${(currentIndex + 1).toString().padStart(2, '0')} / ${totalSlides.toString().padStart(2, '0')}`;
+      const activeSlide = slides[currentIndex];
+      currentTitle.textContent = activeSlide.getAttribute('data-title') || '';
+
+      // Update Speaker Notes
+      const noteElem = activeSlide.querySelector('.slide-note-content');
+      notesContent.textContent = noteElem ? noteElem.textContent.trim() : '此頁無額外講稿。';
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentIndex = index;
+        updateSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentIndex < totalSlides - 1) {
+        goToSlide(currentIndex + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        goToSlide(currentIndex - 1);
+      }
+    }
+
+    function toggleNotes(force) {
+      const isOpen = force !== undefined ? force : !notesDrawer.classList.contains('open');
+      notesDrawer.classList.toggle('open', isOpen);
+    }
+
+    function toggleOverview(force) {
+      const isOpen = force !== undefined ? force : !overviewGrid.classList.contains('open');
+      overviewGrid.classList.toggle('open', isOpen);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.log(err));
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (overviewGrid.classList.contains('open')) {
+        if (e.key === 'Escape') {
+          toggleOverview(false);
+        }
+        return;
+      }
+
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+        case ' ':
+        case 'PageDown':
+          e.preventDefault();
+          nextSlide();
+          break;
+        case 'ArrowLeft':
+        case 'ArrowUp':
+        case 'PageUp':
+          e.preventDefault();
+          prevSlide();
+          break;
+        case 'Home':
+          e.preventDefault();
+          goToSlide(0);
+          break;
+        case 'End':
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+          break;
+        case 'n':
+        case 'N':
+        case 's':
+        case 'S':
+          e.preventDefault();
+          toggleNotes();
+          break;
+        case 'Escape':
+        case 'o':
+        case 'O':
+          e.preventDefault();
+          toggleOverview();
+          break;
+        case 'f':
+        case 'F':
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+      }
+    });
+
+    // Button Listeners
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+    notesToggleBtn.addEventListener('click', () => toggleNotes());
+    closeNotesBtn.addEventListener('click', () => toggleNotes(false));
+    overviewBtn.addEventListener('click', () => toggleOverview());
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    // Initial Trigger
+    updateSlide();
+  </script>
+</body>
+</html>

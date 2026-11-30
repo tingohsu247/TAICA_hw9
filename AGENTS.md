@@ -132,20 +132,45 @@ sources:
 4. **產出健檢報告**：向使用者彙報 Wiki 目前的頁面總數、連結密度、發現的問題，並推薦下一步可加入的文獻主題。
 
 ### 5.4 研究筆記與簡報發表流程 (Research & Presentation SOP)
-當使用者針對特定問題進行深度研究或要求生成研究筆記與簡報時：
+當使用者針對特定問題進行深度研究或要求生成研究筆記與簡報時，必須嚴格遵循「**基於知識圖譜的生成與檢查管道 (Graph-Driven Generation & Verification Pipeline)**」：
+
+```mermaid
+flowchart TD
+    A["① 知識圖譜基底<br>（Wiki 雙向連結網絡）"] --> B["② 圖譜路徑生成<br>（從主題種子展開關聯子圖，映射為大綱）"]
+    
+    B --> C{"③ 圖譜三重檢查"}
+    
+    C -->|檢查節點| C1["覆蓋率：是否遺漏核心物種與概念？"]
+    C -->|檢查連線| C2["真確性：每句論點是否有對應 Wiki 連線？"]
+    C -->|檢查標籤| C3["爭議性：是否如實反映學術與法規分歧？"]
+    
+    C1 & C2 & C3 --> D["④ 輸出已驗證投影片<br>（零幻覺、邏輯連貫的大綱與簡報）"]
+
+    style A fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#f1f5f9
+    style B fill:#1e293b,stroke:#f59e0b,stroke-width:2px,color:#fbbf24
+    style C fill:#1e293b,stroke:#10b981,stroke-width:2px,color:#6ee7b7
+    style D fill:#0f172a,stroke:#a855f7,stroke-width:2px,color:#f1f5f9
+```
+
+#### 作業規範與步驟：
 
 1. **嚴格知識庫落地 (Strict Grounding)**：
    - 筆記正文（Notes）**完全依據 `wiki/` 既有頁面內容撰寫**，並維持高密度的雙向連結（`[[物種名]]`、`[[概念名]]`），確保內容為知識庫已編譯之真實成果。
 2. **外部文獻隔離 (External Search Quarantine)**：
    - 可進行聯網搜尋探索最新論文或研究，但未經 Ingest 流程之外部資料**嚴禁混入正文事實**，統一列於筆記文末章節 `## 外部延伸探索與待 Ingest 建議文獻`，待使用者指示後再行 Ingest。
 3. **筆記檔案存放**：儲存於 `notes/YYYYMMDD-<主題名稱>.md`。
-4. **逐頁簡報大綱 (Slide Outline)**：
-   - 儲存於 `slides/<主題名稱>/outline.md`。
-   - 每頁包含：頁碼標題、版面型態、核心要點、視覺呈現建議、**演講者備忘講稿 (Speaker Notes)**。
-5. **互動式 HTML 簡報 (Interactive Slide Deck)**：
+4. **基於圖譜的三重檢查把關 (Graph-Based Verification)**：
+   - 生成投影片大綱前，LLM 必須對照 Wiki 知識圖譜執行三項嚴格稽核：
+     1. **節點覆蓋率檢查 (Node Coverage)**：確認是否已涵蓋主題半徑內的核心物種實體、生態概念與棲地樞紐節點。
+     2. **連線真確性檢查 (Edge Grounding)**：投影片中的每一句事實主張與因果關聯，必須在 Wiki 中存在明確的實質連線，嚴禁未授權之外部幻覺。
+     3. **爭議標記對齊 (Contradiction Check)**：比對涉及節點是否具備 `[!WARNING] 爭議`，確保投影片如實反映學術分歧與法規現狀，不妄下絕對結論。
+5. **逐頁簡報大綱 (Slide Outline)**：
+   - 通過圖譜檢查後，儲存於 `slides/<主題名稱>/outline.md`。
+   - 每頁包含：頁碼標題、對應圖譜節點/邊、版面型態、核心要點、視覺呈現建議、**演講者備忘講稿 (Speaker Notes)**。
+6. **互動式 HTML 簡報 (Interactive Slide Deck)**：
    - 儲存於 `slides/<主題名稱>/presentation.html`（及 `index.html`）。
    - 遵循「現代簡約科技風」，具備幾何圖形裝飾、暗黑微光底色、鍵盤導航（左右鍵/空白鍵）、進度條、講者備忘抽屜（N鍵）與全覽網格（ESC鍵）。
-6. **日誌與索引登記**：同步於 `log.md` 記錄產出軌跡。
+7. **日誌與索引登記**：同步於 `log.md` 記錄產出軌跡。
 
 ---
 
